@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>IPL 2025 — Class Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   TOKENS — Universal Theme
+═══════════════════════════════════════════════════ */
+:root {
+  --bg:         #03050D;
+  --bg2:        #070B18;
+  --panel:      #0A0F1F;
+  --glass:      rgba(255,255,255,0.04);
+  --glass-b:    rgba(255,255,255,0.07);
+  --gold:       #F5C842;
+  --gold2:      #FFE07A;
+  --cyan:       #00D9F5;
+  --pink:       #FF3D9A;
+  --green:      #00E5A0;
+  --text:       #E4EAF8;
+  --sub:        #4B5669;
+  --r:          12px;
+
+  /* team palette */
+  --mi:   #1E90FF; --csk:  #FFD700; --rcb:  #FF2244;
+  --kkr:  #9B59FF; --srh:  #FF7B00; --dc:   #00C3FF;
+  --pbks: #FF3344; --rr:   #FF3DAD; --lsg:  #5BA4FF; --gt: #00C896;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+body {
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── Canvas ── */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── Grid lines ── */
+.grid-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(245,200,66,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(245,200,66,0.025) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,black 20%,transparent 80%);
+  animation:gridDrift 30s linear infinite;
+}
+
+/* ── Glow orbs ── */
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.orb-a{width:600px;height:600px;background:radial-gradient(circle,rgba(245,200,66,0.06),transparent 70%);top:-180px;left:-180px;animation:orbFloat 18s ease-in-out infinite}
+.orb-b{width:500px;height:500px;background:radial-gradient(circle,rgba(0,217,245,0.05),transparent 70%);bottom:-150px;right:-150px;animation:orbFloat 22s ease-in-out infinite reverse}
+.orb-c{width:300px;height:300px;background:radial-gradient(circle,rgba(255,61,154,0.05),transparent 70%);top:40%;left:50%;transform:translateX(-50%);animation:orbFloat 15s ease-in-out infinite 5s}
+
+/* ── Scanlines ── */
+.scanlines{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(0,0,0,0.06) 3px,rgba(0,0,0,0.06) 4px)}
+
+/* ══════════════════════════════════════════════════
+   SHELL
+══════════════════════════════════════════════════ */
+.shell{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:0 20px 100px}
+
+/* ── Top bar ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:24px 0 0;
+  animation:fadeDown .7s cubic-bezier(.16,1,.3,1) both;
+}
+.logo{
+  font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.08em;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.live-pill{
+  display:flex;align-items:center;gap:7px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--sub);
+  border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);
+  border-radius:2px;padding:5px 12px;
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#EF4444;box-shadow:0 0 8px #EF4444;animation:blink 1.1s infinite}
+
+/* ── Hero ── */
+.hero{
+  text-align:center;padding:52px 0 44px;
+  animation:fadeDown .8s .1s cubic-bezier(.16,1,.3,1) both;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--sub);
+  border:1px solid rgba(245,200,66,.15);background:rgba(245,200,66,.04);
+  border-radius:2px;padding:5px 16px;margin-bottom:24px;
+}
+.hero-eyebrow span{color:var(--gold);animation:blink 1.4s infinite}
+
+h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(70px,13vw,120px);line-height:.85;letter-spacing:.04em;color:#fff;
+}
+h1 em{
+  font-style:normal;
+  -webkit-text-stroke:1.5px var(--gold);color:transparent;
+  display:block;
+}
+.hero-sub{
+  margin-top:18px;font-size:14px;font-weight:300;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);
+}
+
+/* ── Tab switcher ── */
+.tabs{
+  display:flex;gap:2px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+  border-radius:10px;padding:4px;
+  margin-bottom:44px;
+  animation:fadeUp .7s .2s cubic-bezier(.16,1,.3,1) both;
+}
+.tab-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;letter-spacing:.04em;
+  color:var(--sub);background:transparent;border:none;border-radius:7px;
+  padding:12px 20px;cursor:pointer;
+  transition:color .2s,background .2s,box-shadow .2s;
+  position:relative;
+}
+.tab-btn.active{
+  background:var(--glass-b);color:#fff;
+  box-shadow:0 2px 20px rgba(245,200,66,.08);
+}
+.tab-btn.active::after{
+  content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:40px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));
+}
+.tab-btn svg{width:16px;height:16px;flex-shrink:0}
+
+/* ── Tab panels ── */
+.tab-panel{display:none;animation:panelIn .5s cubic-bezier(.16,1,.3,1) both}
+.tab-panel.active{display:block}
+
+/* ══════════════════════════════════════════════════
+   VOTE TAB
+══════════════════════════════════════════════════ */
+
+/* Ticker */
+.ticker-wrap{
+  overflow:hidden;white-space:nowrap;
+  border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05);
+  background:rgba(255,255,255,.02);padding:9px 0;margin-bottom:40px;
+}
+.ticker-track{display:inline-flex;gap:56px;animation:ticker 24s linear infinite}
+.ticker-track .item{
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--sub);
+  display:flex;align-items:center;gap:10px;
+}
+.ticker-track .item em{font-style:normal;color:var(--gold)}
+.ticker-vs{color:rgba(255,255,255,.12);margin:0 4px}
+
+/* Teams grid */
+.teams{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:44px}
+@media(max-width:680px){.teams{grid-template-columns:repeat(2,1fr)}}
+
+.team-card{
+  position:relative;
+  background:var(--panel);
+  border:1px solid var(--glass-b);
+  border-radius:var(--r);
+  padding:22px 10px 18px;
+  cursor:pointer;text-align:center;overflow:hidden;
+  transition:transform .22s,border-color .22s,box-shadow .22s;
+  animation:cardIn .6s cubic-bezier(.16,1,.3,1) both;
+}
+.team-card:nth-child(1){animation-delay:.04s}.team-card:nth-child(2){animation-delay:.08s}
+.team-card:nth-child(3){animation-delay:.12s}.team-card:nth-child(4){animation-delay:.16s}
+.team-card:nth-child(5){animation-delay:.20s}.team-card:nth-child(6){animation-delay:.24s}
+.team-card:nth-child(7){animation-delay:.28s}.team-card:nth-child(8){animation-delay:.32s}
+.team-card:nth-child(9){animation-delay:.36s}.team-card:nth-child(10){animation-delay:.40s}
+
+/* top stripe */
+.team-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--tc,#fff);opacity:.7;transition:height .2s,opacity .2s}
+/* inner glow */
+.team-card::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;border-radius:inherit;background:radial-gradient(ellipse at 50% 0%,var(--tg,rgba(255,255,255,.1)) 0%,transparent 68%)}
+
+.team-card:hover::after{opacity:1}
+.team-card:hover::before{height:3px;opacity:1}
+.team-card:hover{transform:translateY(-6px) scale(1.02);border-color:var(--tc);box-shadow:0 0 28px var(--tg),0 12px 40px rgba(0,0,0,.6)}
+
+/* team vars */
+.team-card.mi  {--tc:var(--mi); --tg:rgba(30,144,255,.4)}
+.team-card.csk {--tc:var(--csk);--tg:rgba(255,215,0,.4)}
+.team-card.rcb {--tc:var(--rcb);--tg:rgba(255,34,68,.4)}
+.team-card.kkr {--tc:var(--kkr);--tg:rgba(155,89,255,.4)}
+.team-card.srh {--tc:var(--srh);--tg:rgba(255,123,0,.4)}
+.team-card.dc  {--tc:var(--dc); --tg:rgba(0,195,255,.4)}
+.team-card.pbks{--tc:var(--pbks);--tg:rgba(255,51,68,.4)}
+.team-card.rr  {--tc:var(--rr); --tg:rgba(255,61,173,.4)}
+.team-card.lsg {--tc:var(--lsg);--tg:rgba(91,164,255,.4)}
+.team-card.gt  {--tc:var(--gt); --tg:rgba(0,200,150,.4)}
+
+.team-card.voted{opacity:.22;pointer-events:none;filter:grayscale(.6)}
+.team-card.my-pick{opacity:1!important;pointer-events:none}
+.team-card.my-pick .pick-badge{display:flex}
+
+.pick-badge{
+  display:none;position:absolute;top:7px;right:7px;
+  background:var(--gold);color:#000;
+  font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:700;letter-spacing:.1em;
+  padding:2px 6px;border-radius:3px;align-items:center;gap:4px;
+}
+
+.team-emoji{
+  font-size:28px;margin-bottom:10px;display:block;
+  filter:drop-shadow(0 0 8px var(--tc,#fff));
+  transition:transform .2s;
+}
+.team-card:hover .team-emoji{transform:scale(1.18) rotate(-6deg)}
+
+.team-name{
+  font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:.08em;
+  display:block;margin-bottom:3px;color:var(--tc);position:relative;z-index:1;
+}
+.team-full{
+  font-size:9px;color:var(--sub);letter-spacing:.04em;text-transform:uppercase;
+  display:block;line-height:1.4;position:relative;z-index:1;
+}
+.vote-btn{
+  margin-top:12px;
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  color:rgba(255,255,255,.4);border-radius:5px;padding:5px 10px;
+  cursor:pointer;transition:background .2s,color .2s,border-color .2s;
+  position:relative;z-index:1;
+}
+.team-card:hover .vote-btn{background:var(--tc);border-color:var(--tc);color:#000}
+
+/* Results */
+.results-wrap{
+  background:var(--panel);border:1px solid var(--glass-b);border-radius:16px;
+  padding:28px;position:relative;overflow:hidden;
+}
+.results-wrap::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(245,200,66,.3),transparent);
+}
+.results-head{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;
+}
+.results-label{
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--sub);text-transform:uppercase;
+}
+.total-num{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);letter-spacing:.06em}
+
+.result-row{
+  display:flex;align-items:center;gap:12px;padding:7px 0;
+  border-bottom:1px solid rgba(255,255,255,.03);
+}
+.result-row:last-child{border-bottom:none}
+
+.r-tag{
+  font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.08em;
+  min-width:44px;text-align:center;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+  border-radius:4px;padding:3px 6px;color:var(--tc);
+  transition:box-shadow .3s;
+}
+.result-row.leading .r-tag{box-shadow:0 0 12px var(--tg)}
+.result-row.leading .bar-fill{box-shadow:0 0 14px var(--tc)}
+
+.bar-track{flex:1;height:7px;background:rgba(255,255,255,.04);border-radius:99px;overflow:hidden}
+.bar-fill{
+  height:100%;width:0%;border-radius:99px;background:var(--tc);
+  transition:width .8s cubic-bezier(.34,1.56,.64,1);position:relative;
+}
+.bar-fill::after{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:16px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45));border-radius:99px;
+}
+.r-pct{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--sub);min-width:34px;text-align:right}
+.r-count{font-family:'Bebas Neue',sans-serif;font-size:20px;min-width:28px;text-align:right;color:var(--tc);line-height:1}
+
+/* result-row team vars */
+.result-row.mi  {--tc:var(--mi); --tg:rgba(30,144,255,.35)}
+.result-row.csk {--tc:var(--csk);--tg:rgba(255,215,0,.35)}
+.result-row.rcb {--tc:var(--rcb);--tg:rgba(255,34,68,.35)}
+.result-row.kkr {--tc:var(--kkr);--tg:rgba(155,89,255,.35)}
+.result-row.srh {--tc:var(--srh);--tg:rgba(255,123,0,.35)}
+.result-row.dc  {--tc:var(--dc); --tg:rgba(0,195,255,.35)}
+.result-row.pbks{--tc:var(--pbks);--tg:rgba(255,51,68,.35)}
+.result-row.rr  {--tc:var(--rr); --tg:rgba(255,61,173,.35)}
+.result-row.lsg {--tc:var(--lsg);--tg:rgba(91,164,255,.35)}
+.result-row.gt  {--tc:var(--gt); --tg:rgba(0,200,150,.35)}
+
+/* ══════════════════════════════════════════════════
+   FEEDBACK TAB
+══════════════════════════════════════════════════ */
+.form-card{
+  background:var(--panel);border:1px solid var(--glass-b);border-radius:16px;
+  padding:28px;display:flex;flex-direction:column;gap:16px;
+  margin-bottom:36px;position:relative;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.02),0 30px 60px rgba(0,0,0,.5);
+}
+.form-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.45;
+}
+
+.inp-group{display:flex;flex-direction:column;gap:8px}
+.inp-group label{
+  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--sub);
+}
+
+.inp-group input{
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+  border-radius:9px;padding:13px 16px;
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;font-weight:500;
+  width:100%;outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.inp-group input::placeholder{color:#1E2535}
+.inp-group input:focus{
+  border-color:rgba(0,217,245,.35);
+  background:rgba(0,217,245,.03);
+  box-shadow:0 0 0 3px rgba(0,217,245,.07),0 0 24px rgba(0,217,245,.05);
+}
+
+.send-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  background:linear-gradient(135deg,var(--cyan),#0099BB);
+  color:#000;border:none;border-radius:9px;padding:14px 24px;
+  font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.08em;
+  cursor:pointer;width:100%;margin-top:4px;
+  transition:transform .15s,box-shadow .15s,filter .15s;
+  box-shadow:0 6px 28px rgba(0,217,245,.22),0 0 0 1px rgba(0,217,245,.1);
+  position:relative;overflow:hidden;
+}
+.send-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.18) 0%,transparent 60%);
+  opacity:0;transition:opacity .2s;
+}
+.send-btn:hover::before{opacity:1}
+.send-btn:hover{transform:translateY(-2px);filter:brightness(1.1);box-shadow:0 12px 40px rgba(0,217,245,.35)}
+.send-btn:active{transform:translateY(0)}
+.send-btn.sending{opacity:.55;pointer-events:none}
+.send-btn svg{transition:transform .2s}
+.send-btn:hover svg{transform:translateX(3px) rotate(-15deg)}
+
+.wall-header{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;
+}
+.wall-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--sub)}
+.msg-count{
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--sub);
+  background:rgba(0,217,245,.05);border:1px solid rgba(0,217,245,.12);
+  padding:4px 10px;border-radius:3px;
+}
+
+#chat{display:flex;flex-direction:column;gap:10px}
+
+.msg{
+  background:var(--panel);border:1px solid var(--glass-b);border-radius:var(--r);
+  padding:16px 18px;display:flex;gap:14px;align-items:flex-start;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+  animation:msgIn .45s cubic-bezier(.16,1,.3,1) both;
+  position:relative;overflow:hidden;
+}
+.msg::before{
+  content:'';position:absolute;top:0;left:0;bottom:0;width:2px;
+  background:var(--av-c,var(--cyan));opacity:0;transition:opacity .2s;
+}
+.msg:hover{border-color:rgba(255,255,255,.1);transform:translateX(5px);box-shadow:-4px 0 20px rgba(0,217,245,.05)}
+.msg:hover::before{opacity:1}
+
+.avatar{
+  width:38px;height:38px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:15px;
+  flex-shrink:0;color:#000;
+  box-shadow:0 0 16px var(--av-c,rgba(0,217,245,.3));
+}
+.msg-body{flex:1;min-width:0}
+.msg-body .sender{
+  font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.04em;
+  color:#fff;margin-bottom:4px;
+}
+.msg-body .text{font-size:14px;color:#4B5669;line-height:1.65;word-break:break-word;font-weight:400}
+
+.empty-state{
+  text-align:center;padding:64px 20px;color:var(--sub);
+}
+.empty-state .icon{font-size:42px;margin-bottom:14px;opacity:.45;display:block}
+.empty-state p{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+
+/* ══════════════════════════════════════════════════
+   GLOBAL UI — Toast & Confetti
+══════════════════════════════════════════════════ */
+.toast{
+  position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-90px);
+  background:var(--panel);border:1px solid rgba(255,255,255,.1);border-radius:10px;
+  padding:12px 24px;
+  font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;letter-spacing:.03em;
+  color:#fff;z-index:9999;pointer-events:none;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;
+  white-space:nowrap;box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+.confetti-piece{
+  position:fixed;pointer-events:none;z-index:9998;
+  border-radius:2px;
+  animation:cfall var(--dur,.9s) cubic-bezier(.25,.46,.45,.94) var(--delay,0s) both;
+}
+
+/* ══════════════════════════════════════════════════
+   KEYFRAMES
+══════════════════════════════════════════════════ */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp  {from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn  {from{opacity:0;transform:translateY(20px) scale(.96)} to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes panelIn {from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)}}
+@keyframes msgIn   {from{opacity:0;transform:translateX(-14px)} to{opacity:1;transform:translateX(0)}}
+@keyframes blink   {0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes gridDrift{from{background-position:0 0}to{background-position:72px 72px}}
+@keyframes orbFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,24px)}}
+@keyframes ticker  {from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes cfall   {
+  0%  {opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}
+  100%{opacity:0;transform:translate(var(--tx,0),200px) rotate(var(--rot,360deg)) scale(.3)}
+}
+@keyframes countUp {
+  from{transform:scale(1.4);color:#fff}
+  to  {transform:scale(1)}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="grid-bg"></div>
+<div class="orb orb-a"></div>
+<div class="orb orb-b"></div>
+<div class="orb orb-c"></div>
+<div class="scanlines"></div>
+
+<div class="toast" id="toast"></div>
+
+<div class="shell">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="logo">IPL HUB</div>
+    <div class="live-pill"><span class="live-dot"></span> LIVE · 2025</div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow"><span>●</span> CLASS POLL &amp; FEEDBACK</div>
+    <h1>CLASS<em>HUB</em></h1>
+    <p class="hero-sub">Vote your champion · Share your thoughts</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('vote',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      IPL Vote
+    </button>
+    <button class="tab-btn" onclick="switchTab('wall',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Feedback Wall
+    </button>
+  </div>
+
+  <!-- ─── VOTE PANEL ─── -->
+  <div class="tab-panel active" id="panel-vote">
+
+    <!-- Ticker -->
+    <div class="ticker-wrap">
+      <div class="ticker-track">
+        <div class="item"><em>🏏 CSK</em><span class="ticker-vs">vs</span><em>🎯 RCB</em></div>
+        <div class="item"><em>⚡ MI</em><span class="ticker-vs">vs</span><em>⚔️ KKR</em></div>
+        <div class="item"><em>🌟 SRH</em><span class="ticker-vs">vs</span><em>🏟️ DC</em></div>
+        <div class="item"><em>🥊 PBKS</em><span class="ticker-vs">vs</span><em>🏆 RR</em></div>
+        <div class="item"><em>🤾 LSG</em><span class="ticker-vs">vs</span><em>🎖️ GT</em></div>
+        <div class="item" style="color:var(--gold);font-weight:700">WHO LIFTS THE TROPHY?</div>
+        <!-- duplicate for seamless loop -->
+        <div class="item"><em>🏏 CSK</em><span class="ticker-vs">vs</span><em>🎯 RCB</em></div>
+        <div class="item"><em>⚡ MI</em><span class="ticker-vs">vs</span><em>⚔️ KKR</em></div>
+        <div class="item"><em>🌟 SRH</em><span class="ticker-vs">vs</span><em>🏟️ DC</em></div>
+        <div class="item"><em>🥊 PBKS</em><span class="ticker-vs">vs</span><em>🏆 RR</em></div>
+        <div class="item"><em>🤾 LSG</em><span class="ticker-vs">vs</span><em>🎖️ GT</em></div>
+        <div class="item" style="color:var(--gold);font-weight:700">WHO LIFTS THE TROPHY?</div>
+      </div>
+    </div>
+
+    <!-- Team cards -->
+    <div class="teams">
+      <div class="team-card mi"   onclick="vote('MI',  this)"><div class="pick-badge">✓ MY PICK</div><span class="team-emoji">⚡</span><span class="team-name">MI</span><span class="team-full">Mumbai Indians</span><button class="vote-btn">Vote ↑</button></div>
+      <div class="team-card csk"  onclick="vote('CSK', this)"><div class="pick-badge">✓ MY PICK</div><span class="team-emoji">🏅</span><span class="team-name">CSK</span><span class="team-full">Chennai Super Kings</span><button class="vote-btn">Vote ↑</button></div>
+      <div class="team-card rcb"  onclick="vote('RCB', this)"><div class="pick-badge">✓ MY PICK</div><span class="team-emoji">🎯</span><span class="team-name">RCB</span><span class="team-full">Royal Challengers Bengaluru</span><button class="vote-btn">Vote ↑</button></div>
+      <div class="team-card kkr"  onclick="vote('KKR', this)"><div class="pick-badge">✓ MY PICK</div><span class="team-emoji">⚔️</span><span class="team-name">KKR</span><span class="team-full">Kolkata Knight Riders</span><button class="vote-btn">Vote ↑</button></div>
+      <div class="team-card srh"  onclick="vote('SRH', this)"><div class="pick-badge">✓ MY PICK</div><span class="team-emoji">🌟</span><span class="team-name">SRH</span><span class="team-full">Sunrisers Hyderabad</span><button class="vote-btn">Vote ↑</button></div>
+      <div class="team-card dc"   onclick="vote('DC',  this)"><div class="pick-badge">✓ MY PICK</div><span class="team-emoji">🏟️</span><span class="team-name">DC</span><span class="team-full">Delhi Capitals</span><button class="vote-btn">Vote ↑</button></div>
+      <div class="team-card pbks" onclick="vote('PBKS',this)"><div class="pick-badge">✓ MY PICK</div><span class="team-emoji">🥊</span><span class="team-name">PBKS</span><span class="team-full">Punjab Kings</span><button class="vote-btn">Vote ↑</button></div>
+      <div class="team-card rr"   onclick="vote('RR',  this)"><div class="pick-badge">✓ MY PICK</div><span class="team-emoji">🏆</span><span class="team-name">RR</span><span class="team-full">Rajasthan Royals</span><button class="vote-btn">Vote ↑</button></div>
+      <div class="team-card lsg"  onclick="vote('LSG', this)"><div class="pick-badge">✓ MY PICK</div><span class="team-emoji">🤾</span><span class="team-name">LSG</span><span class="team-full">Lucknow Super Giants</span><button class="vote-btn">Vote ↑</button></div>
+      <div class="team-card gt"   onclick="vote('GT',  this)"><div class="pick-badge">✓ MY PICK</div><span class="team-emoji">🎖️</span><span class="team-name">GT</span><span class="team-full">Gujarat Titans</span><button class="vote-btn">Vote ↑</button></div>
+    </div>
+
+    <!-- Results -->
+    <div class="results-wrap">
+      <div class="results-head">
+        <span class="results-label">// Live Results</span>
+        <span class="total-num"><span id="total-num">0</span> VOTES</span>
+      </div>
+      <div class="result-row mi"  ><span class="r-tag">MI</span>  <div class="bar-track"><div class="bar-fill" id="bar-MI"></div></div>  <span class="r-pct" id="pct-MI">0%</span>  <span class="r-count" id="cnt-MI">0</span></div>
+      <div class="result-row csk" ><span class="r-tag">CSK</span> <div class="bar-track"><div class="bar-fill" id="bar-CSK"></div></div> <span class="r-pct" id="pct-CSK">0%</span> <span class="r-count" id="cnt-CSK">0</span></div>
+      <div class="result-row rcb" ><span class="r-tag">RCB</span> <div class="bar-track"><div class="bar-fill" id="bar-RCB"></div></div> <span class="r-pct" id="pct-RCB">0%</span> <span class="r-count" id="cnt-RCB">0</span></div>
+      <div class="result-row kkr" ><span class="r-tag">KKR</span> <div class="bar-track"><div class="bar-fill" id="bar-KKR"></div></div> <span class="r-pct" id="pct-KKR">0%</span> <span class="r-count" id="cnt-KKR">0</span></div>
+      <div class="result-row srh" ><span class="r-tag">SRH</span> <div class="bar-track"><div class="bar-fill" id="bar-SRH"></div></div> <span class="r-pct" id="pct-SRH">0%</span> <span class="r-count" id="cnt-SRH">0</span></div>
+      <div class="result-row dc"  ><span class="r-tag">DC</span>  <div class="bar-track"><div class="bar-fill" id="bar-DC"></div></div>  <span class="r-pct" id="pct-DC">0%</span>  <span class="r-count" id="cnt-DC">0</span></div>
+      <div class="result-row pbks"><span class="r-tag">PBKS</span><div class="bar-track"><div class="bar-fill" id="bar-PBKS"></div></div><span class="r-pct" id="pct-PBKS">0%</span><span class="r-count" id="cnt-PBKS">0</span></div>
+      <div class="result-row rr"  ><span class="r-tag">RR</span>  <div class="bar-track"><div class="bar-fill" id="bar-RR"></div></div>  <span class="r-pct" id="pct-RR">0%</span>  <span class="r-count" id="cnt-RR">0</span></div>
+      <div class="result-row lsg" ><span class="r-tag">LSG</span> <div class="bar-track"><div class="bar-fill" id="bar-LSG"></div></div> <span class="r-pct" id="pct-LSG">0%</span> <span class="r-count" id="cnt-LSG">0</span></div>
+      <div class="result-row gt"  ><span class="r-tag">GT</span>  <div class="bar-track"><div class="bar-fill" id="bar-GT"></div></div>  <span class="r-pct" id="pct-GT">0%</span>  <span class="r-count" id="cnt-GT">0</span></div>
+    </div>
+  </div><!-- /panel-vote -->
+
+  <!-- ─── FEEDBACK PANEL ─── -->
+  <div class="tab-panel" id="panel-wall">
+    <div class="form-card">
+      <div class="inp-group">
+        <label>Your Name</label>
+        <input type="text" id="fb-name" placeholder="e.g. Arjun Sharma" autocomplete="off">
+      </div>
+      <div class="inp-group">
+        <label>Your Message</label>
+        <input type="text" id="fb-msg" placeholder="What's on your mind?" autocomplete="off">
+      </div>
+      <button class="send-btn" id="send-btn" onclick="sendMsg()">
+        <span id="btn-label">Send Message</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+
+    <div class="wall-header">
+      <span class="wall-title">// Messages</span>
+      <span class="msg-count" id="msg-count">0 posts</span>
+    </div>
+
+    <div id="chat"></div>
+  </div><!-- /panel-wall -->
+
+</div><!-- /shell -->
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+/* ══════════════════════════════════════════════════
+   Canvas Particle Background
+══════════════════════════════════════════════════ */
+(function(){
+  const cv = document.getElementById('bg-canvas');
+  const ctx = cv.getContext('2d');
+  let W, H;
+  const resize = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+  resize(); addEventListener('resize', resize);
+
+  const PAL = [
+    'rgba(245,200,66,', 'rgba(0,217,245,', 'rgba(255,61,154,',
+    'rgba(0,229,160,',  'rgba(30,144,255,','rgba(155,89,255,'
+  ];
+  const pts = Array.from({length:70}, () => ({
+    x: Math.random()*1920, y: Math.random()*1080,
+    r: Math.random()*1.4+.4,
+    vx:(Math.random()-.5)*.2, vy:(Math.random()-.5)*.2,
+    c: PAL[Math.floor(Math.random()*PAL.length)],
+    a: Math.random()*.35+.08
+  }));
+
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x = (p.x+p.vx+W)%W; p.y = (p.y+p.vy+H)%H;
+      ctx.beginPath();
+      ctx.arc(p.x*W/1920, p.y*H/1080, p.r, 0, Math.PI*2);
+      ctx.fillStyle = p.c + p.a + ')';
+      ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ══════════════════════════════════════════════════
+   Firebase Init  🔴 Replace with your config
+══════════════════════════════════════════════════ */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const votesRef    = firebase.database().ref("votes");
+const messagesRef = firebase.database().ref("messages");
+
+/* ══════════════════════════════════════════════════
+   Tab switcher
+══════════════════════════════════════════════════ */
+function switchTab(id, btn){
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+}
+
+/* ══════════════════════════════════════════════════
+   Shared utilities
+══════════════════════════════════════════════════ */
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+const TOAST = document.getElementById('toast');
+let toastTimer;
+function showToast(html){
+  TOAST.innerHTML = html;
+  TOAST.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => TOAST.classList.remove('show'), 2800);
+}
+
+const CONFETTI_COLS = ['#F5C842','#FFE07A','#00D9F5','#FF3D9A','#00E5A0',
+                       '#1E90FF','#9B59FF','#FF7B00','#fff','#FF2244'];
+function spawnConfetti(el){
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  for(let i=0;i<44;i++){
+    const d = document.createElement('div');
+    d.className = 'confetti-piece';
+    const angle = Math.random()*360;
+    const dist  = 80 + Math.random()*100;
+    const tx    = Math.cos(angle*Math.PI/180)*dist;
+    d.style.cssText=`
+      left:${cx}px;top:${cy}px;
+      background:${CONFETTI_COLS[Math.floor(Math.random()*CONFETTI_COLS.length)]};
+      --tx:${tx}px;
+      --rot:${(Math.random()-.5)*600}deg;
+      --dur:${.65+Math.random()*.65}s;
+      --delay:${Math.random()*.18}s;
+      width:${4+Math.random()*7}px;height:${4+Math.random()*7}px;
+      border-radius:${Math.random()>.5?'50%':'3px'};
+    `;
+    document.body.appendChild(d);
+    d.addEventListener('animationend',()=>d.remove());
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   VOTE logic
+══════════════════════════════════════════════════ */
+const TEAMS = ['MI','CSK','RCB','KKR','SRH','DC','PBKS','RR','LSG','GT'];
+const TEAM_COLOR = {
+  MI:'#1E90FF',CSK:'#FFD700',RCB:'#FF2244',KKR:'#9B59FF',SRH:'#FF7B00',
+  DC:'#00C3FF',PBKS:'#FF3344',RR:'#FF3DAD',LSG:'#5BA4FF',GT:'#00C896'
+};
+
+function vote(team, card){
+  votesRef.child(team).transaction(c => (c||0)+1);
+  document.querySelectorAll('.team-card').forEach(c=>{
+    c.classList.add('voted'); c.classList.remove('my-pick');
+  });
+  card.classList.remove('voted'); card.classList.add('my-pick');
+  spawnConfetti(card);
+  showToast(`🏏 Voted for <span style="color:${TEAM_COLOR[team]};font-weight:700">${team}</span>!`);
+}
+
+votesRef.on("value", snap => {
+  const d = snap.val() || {};
+  let total = 0;
+  TEAMS.forEach(t => total += (d[t]||0));
+  const max = Math.max(...TEAMS.map(t=>d[t]||0), 1);
+
+  TEAMS.forEach(t => {
+    const v = d[t]||0;
+    const pct = total > 0 ? Math.round((v/total)*100) : 0;
+    document.getElementById('cnt-'+t).textContent = v;
+    document.getElementById('bar-'+t).style.width = ((v/max)*100)+'%';
+    document.getElementById('pct-'+t).textContent = pct+'%';
+    // find result row by class
+    const rows = document.querySelectorAll('.result-row');
+    rows.forEach(row => {
+      if(row.classList.contains(t.toLowerCase())){
+        row.classList.toggle('leading', v===max && total>0 && v>0);
+      }
+    });
+  });
+  document.getElementById('total-num').textContent = total;
+});
+
+/* ══════════════════════════════════════════════════
+   FEEDBACK WALL logic
+══════════════════════════════════════════════════ */
+const AV_COLORS = [
+  '#00D9F5','#FF3D9A','#A78BFA','#34D399',
+  '#FBBF24','#F87171','#60A5FA','#FB923C','#4ADE80','#F472B6'
+];
+function avColor(name){
+  let h=0; for(let i=0;i<name.length;i++) h=name.charCodeAt(i)+((h<<5)-h);
+  return AV_COLORS[Math.abs(h)%AV_COLORS.length];
+}
+function initials(name){
+  return name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+}
+
+function sendMsg(){
+  const name = document.getElementById('fb-name').value.trim();
+  const msg  = document.getElementById('fb-msg').value.trim();
+  const btn  = document.getElementById('send-btn');
+  const lbl  = document.getElementById('btn-label');
+  if(!name||!msg) return;
+  btn.classList.add('sending'); lbl.textContent='Sending…';
+  messagesRef.push({name, message:msg, ts:Date.now()}).then(()=>{
+    document.getElementById('fb-msg').value='';
+    btn.classList.remove('sending'); lbl.textContent='Send Message';
+    showToast(`💬 Message sent, <span style="color:var(--cyan)">${esc(name)}</span>!`);
+  });
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('fb-msg').addEventListener('keydown',e=>{
+    if(e.key==='Enter') sendMsg();
+  });
+});
+
+messagesRef.on("value", snap => {
+  const data  = snap.val();
+  const chat  = document.getElementById('chat');
+  const count = document.getElementById('msg-count');
+
+  if(!data){
+    chat.innerHTML=`<div class="empty-state"><span class="icon">💬</span><p>No messages yet — be the first.</p></div>`;
+    count.textContent='0 posts'; return;
+  }
+
+  const keys = Object.keys(data);
+  count.textContent = `${keys.length} ${keys.length===1?'post':'posts'}`;
+
+  let html='';
+  keys.slice().reverse().forEach(id=>{
+    const {name, message} = data[id];
+    const col = avColor(name);
+    html+=`
+      <div class="msg" style="--av-c:${col}">
+        <div class="avatar" style="background:${col};color:#000">${initials(name)}</div>
+        <div class="msg-body">
+          <div class="sender">${esc(name)}</div>
+          <div class="text">${esc(message)}</div>
+        </div>
+      </div>`;
+  });
+  chat.innerHTML=html;
+});
+</script>
+</body>
+</html>
